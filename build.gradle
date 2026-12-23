@@ -1,0 +1,98 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+	id 'maven-publish'
+	id "com.gradleup.shadow" version "9.0.0-beta11"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+repositories {
+	allprojects {
+		repositories {
+			maven { url "libraries.io/maven" }
+			maven { url 'https://jitpack.io' }
+			maven { url "https://api.modrinth.com/maven" }
+		}
+	}
+	mavenCentral()
+}
+configurations {
+	modImplementation.extendsFrom(modInclude)
+	include.extendsFrom(modInclude)
+	implementation.extendsFrom(library)
+	shadow.extendsFrom(library)
+}
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	//implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+}
+loom {
+	accessWidenerPath = file("src/main/resources/fastertextdisplays.accesswidener")
+}
+
+def modVersion = version
+def minecraftVersion = minecraft_version
+def loaderVersion = loader_version
+
+processResources {
+	inputs.property "version", project.version
+	inputs.property "minecraft_version", project.minecraft_version
+	inputs.property "loader_version", project.loader_version
+	filteringCharset "UTF-8"
+
+	filesMatching("fabric.mod.json") {
+		expand "version": modVersion,
+				"minecraft_version": minecraftVersion,
+				"loader_version": loaderVersion
+	}
+}
+
+def targetJavaVersion = 25
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = "UTF-8"
+	if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+		it.options.release = targetJavaVersion
+	}
+}
+
+java {
+	def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+	if (JavaVersion.current() < javaVersion) {
+		toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+	}
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+	withSourcesJar()
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+
+tasks.withType(JavaCompile) {
+	options.compilerArgs << "-Xmaxerrs" << "10000"
+}
+
+def archiveBaseName = project.archives_base_name
+shadowJar {
+	archiveClassifier.set("")
+	configurations = [project.configurations.shadow]
+
+	dependencies {
+		exclude {
+			it.moduleGroup == "org.slf4j"
+		}
+	}
+
+	from("LICENSE") {
+		rename { "${it}_${archiveBaseName}" }
+	}
+}
+
+tasks.build {
+	dependsOn tasks.shadowJar
+}

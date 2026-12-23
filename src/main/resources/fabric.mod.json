@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "fastertextdisplays",
+	"version": "${version}",
+	"name": "FasterTextDisplays",
+	"description": "make text displays render more efficiently in large quantities",
+	"authors": [
+		"thorioum"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/fastertextdisplays/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"client": [
+			"net.thorioum.fastertextdisplays.FasterTextDisplays"
+		]
+	},
+	"mixins": [
+		"fastertextdisplays.mixins.json"
+	],
+	"accessWidener": "fastertextdisplays.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
